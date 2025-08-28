@@ -90,4 +90,7 @@ fastlane/test_output
 iOSInjectionProject/
 .DS_Store
 .vscode/settings.json
-.vscode 
+.vscode
+
+# libplist XCFramework build artifacts
+xcframework/
