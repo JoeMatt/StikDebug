@@ -83,7 +83,9 @@ struct ConsoleLogsView: View {
                                 ForEach(logManager.logs) { logEntry in
                                     Text(AttributedString(createLogAttributedString(logEntry)))
                                         .font(.system(size: 11, design: .monospaced))
+#if !os(tvOS)
                                         .textSelection(.enabled)
+                                    #endif
                                         .lineLimit(nil)
                                         .fixedSize(horizontal: false, vertical: true)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -150,6 +152,7 @@ struct ConsoleLogsView: View {
                         // Action buttons with theme-appropriate background
                         VStack(spacing: 1) {
                             // Export button
+                            #if !os(tvOS)
                             ShareLink(
                                 item: {
                                     // Get the path to the idevice log file
@@ -185,12 +188,13 @@ struct ConsoleLogsView: View {
                             .background(colorScheme == .dark ? 
                                 Color(red: 0.1, green: 0.1, blue: 0.1) : 
                                 Color(UIColor.secondarySystemBackground))
+                            #endif
                             
                             Divider()
                                 .background(colorScheme == .dark ? 
                                     Color(red: 0.15, green: 0.15, blue: 0.15) : 
                                     Color(UIColor.separator))
-                            
+
                             // Copy button
                             Button(action: {
                                 // Existing code for copying logs
@@ -204,9 +208,9 @@ struct ConsoleLogsView: View {
                                 logsContent += logManager.logs.map { 
                                     "[\(formatTime(date: $0.timestamp))] [\($0.type.rawValue)] \($0.message)" 
                                 }.joined(separator: "\n")
-                                
+                                #if !os(tvOS)
                                 UIPasteboard.general.string = logsContent
-                                
+                                #endif
                                 alertTitle = "Logs Copied"
                                 alertMessage = "Logs have been copied to clipboard."
                                 isError = false
@@ -223,9 +227,11 @@ struct ConsoleLogsView: View {
                                 .padding(.horizontal, 20)
                                 .contentShape(Rectangle())
                             }
-                            .background(colorScheme == .dark ? 
+                            #if !os(tvOS)
+                            .background(colorScheme == .dark ?
                                 Color(red: 0.1, green: 0.1, blue: 0.1) : 
                                 Color(UIColor.secondarySystemBackground))
+                            #endif
                         }
                         .cornerRadius(10)
                         .padding(.horizontal)
@@ -233,7 +239,9 @@ struct ConsoleLogsView: View {
                     }
                     .padding(.bottom, 8)
                 }
+#if !os(tvOS)
                 .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .toolbar {
                     ToolbarItem(placement: .principal) {
                         Text("Console Logs")

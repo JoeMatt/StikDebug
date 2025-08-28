@@ -159,8 +159,9 @@ struct DeviceInfoView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+#if !os(tvOS)
                 Color(UIColor.systemBackground).ignoresSafeArea()
-
+#endif
                 ScrollView {
                     VStack(spacing: 16) {
                         SettingsCard {
@@ -181,6 +182,7 @@ struct DeviceInfoView: View {
                                                 .foregroundColor(.secondary)
                                                 .fixedSize(horizontal: false, vertical: true)
                                         }
+#if !os(tvOS)
                                         .contextMenu {
                                             Button("Copy Key") {
                                                 UIPasteboard.general.string = entry.key
@@ -192,6 +194,7 @@ struct DeviceInfoView: View {
                                                 UIPasteboard.general.string = "\(entry.key): \(entry.value)"
                                             }
                                         }
+                                        #endif
                                         Divider()
                                     }
                                 }
@@ -236,6 +239,7 @@ struct DeviceInfoView: View {
                     .disabled(mgr.entries.isEmpty)
                 }
             }
+#if !os(tvOS)
             .fileExporter(
                 isPresented: $isShowingExporter,
                 document: CSVDocument(url: exportURL),
@@ -244,6 +248,7 @@ struct DeviceInfoView: View {
             ) { result in
                 // completion
             }
+#endif
         }
         .onAppear { mgr.initAndLoad() }
         .onDisappear { mgr.cleanup() }
@@ -252,6 +257,7 @@ struct DeviceInfoView: View {
 
 import UniformTypeIdentifiers
 
+#if !os(tvOS)
 struct CSVDocument: FileDocument {
     static var readableContentTypes: [UTType] { [] }
     static var writableContentTypes: [UTType] { [UTType.commaSeparatedText] }
@@ -273,3 +279,4 @@ struct CSVDocument: FileDocument {
         return try FileWrapper(url: url, options: .immediate)
     }
 }
+#endif

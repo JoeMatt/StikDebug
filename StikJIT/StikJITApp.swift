@@ -64,11 +64,13 @@ struct WelcomeSheetView: View {
             .padding(.bottom)
         }
         .padding()
+#if !os(tvOS)
         .background(
             RoundedRectangle(cornerRadius: 30, style: .continuous)
                 .fill(Color(UIColor.secondarySystemBackground))
                 .shadow(radius: 20)
         )
+#endif
         .padding()
     }
 }
@@ -478,10 +480,11 @@ struct HeartbeatApp: App {
     init() {
         registerAdvancedOptionsDefault()
         newVerCheck()
+#if !os(tvOS)
         let fixMethod = class_getInstanceMethod(UIDocumentPickerViewController.self, #selector(UIDocumentPickerViewController.fix_init(forOpeningContentTypes:asCopy:)))!
         let origMethod = class_getInstanceMethod(UIDocumentPickerViewController.self, #selector(UIDocumentPickerViewController.init(forOpeningContentTypes:asCopy:)))!
         method_exchangeImplementations(origMethod, fixMethod)
-        
+#endif
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let window = windowScene.windows.first {
             switch appTheme {
@@ -569,6 +572,7 @@ struct HeartbeatApp: App {
                                 }
                             }
                         }
+#if !os(tvOS)
                         .fileImporter(
                             isPresented: $isPairing,
                             allowedContentTypes: [
@@ -603,6 +607,7 @@ struct HeartbeatApp: App {
                                 print("Failed")
                             }
                         }
+#endif
                         .overlay(
                             ZStack {
                                 if showTimeoutError {

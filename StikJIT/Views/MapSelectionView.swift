@@ -101,7 +101,9 @@ struct LocationSimulatorView: View {
                     .disableAutocorrection(true)
             }
             .padding(12)
+#if !os(tvOS)
             .background(Color(UIColor.secondarySystemBackground))
+            #endif
             .cornerRadius(12)
             .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
             .padding(.horizontal)
@@ -127,8 +129,10 @@ struct LocationSimulatorView: View {
                             Divider()
                         }
                     }
+#if !os(tvOS)
                     .background(RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(UIColor.systemBackground)))
+                    .fill(Color(UIColor.systemBackground)))
+#endif
                     .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     .padding(.horizontal)
                 }
@@ -151,8 +155,10 @@ struct LocationSimulatorView: View {
                 }
                 .padding()
                 .frame(maxWidth: .infinity)
+#if !os(tvOS)
                 .background(RoundedRectangle(cornerRadius: 12)
                                 .fill(Color(UIColor.secondarySystemBackground)))
+#endif
                 .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                 .padding(.horizontal)
             } else {

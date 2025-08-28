@@ -62,9 +62,10 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
+#if !os(tvOS)
             Color(UIColor.systemBackground)
                 .ignoresSafeArea()
-            
+#endif
             ScrollView {
                 VStack(spacing: 12) {
                     // App Logo and Username Section
@@ -162,7 +163,9 @@ struct SettingsView: View {
                                     GeometryReader { geometry in
                                         ZStack(alignment: .leading) {
                                             RoundedRectangle(cornerRadius: 6)
+#if !os(tvOS)
                                                 .fill(Color(UIColor.tertiarySystemFill))
+#endif
                                                 .frame(height: 10)
                                             
                                             RoundedRectangle(cornerRadius: 6)
@@ -223,7 +226,9 @@ struct SettingsView: View {
                             }
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
+#if !os(tvOS)
                             .background(Color(UIColor.tertiarySystemBackground))
+#endif
                             .cornerRadius(12)
                             
                             if !(mounted || (mountProg.mountProgress == 100)) {
@@ -248,7 +253,9 @@ struct SettingsView: View {
                                     GeometryReader { geometry in
                                         ZStack(alignment: .leading) {
                                             RoundedRectangle(cornerRadius: 6)
+#if !os(tvOS)
                                                 .fill(Color(UIColor.tertiarySystemFill))
+#endif
                                                 .frame(height: 8)
                                             
                                             RoundedRectangle(cornerRadius: 6)
@@ -327,7 +334,9 @@ struct SettingsView: View {
                                     .frame(minWidth: 0, maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .padding(.horizontal, 16)
+#if !os(tvOS)
                                     .background(Color(UIColor.tertiarySystemBackground))
+#endif
                                     .cornerRadius(12)
                                     .onTapGesture {
                                         if let url = URL(string: "https://github.com/StephenDev0") {
@@ -349,7 +358,9 @@ struct SettingsView: View {
                                     .frame(minWidth: 0, maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .padding(.horizontal, 16)
+#if !os(tvOS)
                                     .background(Color(UIColor.tertiarySystemBackground))
+#endif
                                     .cornerRadius(12)
                                     .onTapGesture {
                                         if let url = URL(string: "https://jkcoxson.com/") {
@@ -506,6 +517,7 @@ struct SettingsView: View {
                 .padding(.vertical, 20)
             }
         }
+#if !os(tvOS)
         .fileImporter(
             isPresented: $isShowingPairingFilePicker,
             allowedContentTypes: [UTType(filenameExtension: "mobiledevicepairing", conformingTo: .data)!, .propertyList],
@@ -575,6 +587,7 @@ struct SettingsView: View {
         .onAppear {
             loadCustomAccentColor()
         }
+#endif
     }
     
     private func loadCustomAccentColor() {
@@ -613,7 +626,9 @@ struct SettingsView: View {
                 Spacer()
             }
             .padding()
+#if !os(tvOS)
             .background(Color(UIColor.secondarySystemBackground))
+#endif
             .cornerRadius(10)
         }
         .padding(.horizontal)
@@ -644,7 +659,9 @@ struct SettingsCard<Content: View>: View {
     
     var body: some View {
         content
+#if !os(tvOS)
             .background(Color(UIColor.secondarySystemBackground))
+#endif
             .cornerRadius(16)
             .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 2)
     }
@@ -723,7 +740,9 @@ struct CollaboratorGridItem: View {
             .frame(minWidth: 80)
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
+#if !os(tvOS)
             .background(Color(UIColor.tertiarySystemBackground))
+#endif
             .cornerRadius(12)
         }
     }
@@ -746,7 +765,9 @@ struct ProfileImage: View {
                     )
             } else {
                 Circle()
+#if !os(tvOS)
                     .fill(Color(UIColor.systemGray4))
+#endif
                     .overlay(
                         Image(systemName: "person.fill")
                             .font(.system(size: 16))

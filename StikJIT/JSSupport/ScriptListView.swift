@@ -41,6 +41,7 @@ struct ScriptListView: View {
                                 }
                             }
                         } else {
+#if canImport(CodeEditorView)
                             NavigationLink {
                                 ScriptEditorView(scriptURL: script)
                             } label: {
@@ -66,6 +67,7 @@ struct ScriptListView: View {
                                 }
                                 .tint(.blue)
                             }
+#endif
                         }
                     }
                 } footer: {
@@ -95,6 +97,7 @@ struct ScriptListView: View {
                 Button("Create", action: createNewScript)
                 Button("Cancel", role: .cancel) { }
             }
+#if !os(tvOS)
             .fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: [UTType(filenameExtension: "js") ?? .plainText],
@@ -118,6 +121,7 @@ struct ScriptListView: View {
                     print("File import error:", error)
                 }
             }
+#endif
         }
     }
         

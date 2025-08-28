@@ -42,7 +42,8 @@ struct AccentColorPicker: View {
                             selectedColor = color
                         }
                 }
-                
+#if !os(tvOS)
+
                 // Direct Color Picker Circle
                 ColorPicker("", selection: $selectedColor)
                     .labelsHidden()
@@ -52,6 +53,7 @@ struct AccentColorPicker: View {
                             .stroke(Color.primary.opacity(0.1), lineWidth: 1)
                     )
                     .clipShape(Circle())
+#endif
             }
             .frame(maxWidth: .infinity)
         }
@@ -77,8 +79,10 @@ struct DisplayView: View {
     
     var body: some View {
         ZStack {
+#if !os(tvOS)
             Color(colorScheme == .dark ? .black : UIColor.systemBackground)
                 .ignoresSafeArea()
+            #endif
                 
             ScrollView {
                 VStack(spacing: 16) {
@@ -137,7 +141,9 @@ struct DisplayView: View {
                     }
                     .padding(.vertical, 16)
                     .padding(.horizontal, 16)
+#if !os(tvOS)
                     .background(Color(UIColor.systemGray6))
+                    #endif
                     .cornerRadius(16)
                     
                     // Username Section
@@ -162,12 +168,16 @@ struct DisplayView: View {
                             }
                         }
                         .padding(.horizontal, 12)
+#if !os(tvOS)
                         .background(Color(UIColor.tertiarySystemFill))
+                        #endif
                         .cornerRadius(8)
                     }
                     .padding(.vertical, 16)
                     .padding(.horizontal, 16)
+#if !os(tvOS)
                     .background(Color(UIColor.systemGray6))
+                    #endif
                     .cornerRadius(16)
                     
                     // JIT Options Section
@@ -189,7 +199,9 @@ struct DisplayView: View {
                     }
                     .padding(.vertical, 16)
                     .padding(.horizontal, 16)
+#if !os(tvOS)
                     .background(Color(UIColor.systemGray6))
+                    #endif
                     .cornerRadius(16)
                 }
                 .padding(.horizontal, 16)

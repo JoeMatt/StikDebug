@@ -19,8 +19,10 @@ public extension ProcessInfo {
     }
 }
 
+#if !os(tvOS)
 extension UIDocumentPickerViewController {
     @objc func fix_init(forOpeningContentTypes contentTypes: [UTType], asCopy: Bool) -> UIDocumentPickerViewController {
         return fix_init(forOpeningContentTypes: contentTypes, asCopy: true)
     }
 }
+#endif

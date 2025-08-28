@@ -276,14 +276,17 @@ struct AppDrawer: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
                 .frame(width: geo.size.width, height: totalHeight, alignment: .top)
+#if !os(tvOS)
                 .background(
                     BlurView(style: .systemMaterial)
                         .cornerRadius(16 + 8 * progress, corners: [.topLeft, .topRight])
                         .shadow(color: Color.black.opacity(0.15 * Double(progress)), radius: 14 * progress, x: 0, y: -4 * progress)
                         .ignoresSafeArea(edges: .bottom)
                 )
+#endif
                 .offset(y: offsetY)
                 .animation(drawerSpring, value: progress)
+#if !os(tvOS)
                 .gesture(
                     DragGesture()
                         .onChanged { v in
@@ -302,6 +305,7 @@ struct AppDrawer: View {
                             withAnimation(drawerSpring) { progress = target }
                         }
                 )
+#endif
             }
         }
     }

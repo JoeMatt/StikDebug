@@ -4,7 +4,9 @@
 //
 //  Created by s s on 2025/4/24.
 //
+#if __has_include(<WebKit/WebKit.h>)
 @import WebKit;
+#endif
 @import JavaScriptCore;
 #include "../idevice/jit.h"
 

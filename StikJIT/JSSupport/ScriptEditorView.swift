@@ -5,6 +5,7 @@
 //  Created by s s on 2025/7/4.
 //
 
+#if canImport(CodeEditorView)
 import SwiftUI
 import CodeEditorView
 import LanguageSupport
@@ -66,3 +67,4 @@ struct ScriptEditorView: View {
         try? scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)
     }
 }
+#endif

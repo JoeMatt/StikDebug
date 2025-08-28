@@ -229,6 +229,7 @@ struct HomeView: View {
             checkPairingFileExists()
 
         }
+#if !os(tvOS)
         .fileImporter(isPresented: $isShowingPairingFilePicker, allowedContentTypes: [UTType(filenameExtension: "mobiledevicepairing", conformingTo: .data)!, .propertyList]) {result in
             switch result {
             
@@ -297,6 +298,7 @@ struct HomeView: View {
                 print("Failed to import file: \(error)")
             }
         }
+#endif
         .sheet(isPresented: $isShowingInstalledApps) {
             InstalledAppsListView { selectedBundle in
                 bundleID = selectedBundle
@@ -323,7 +325,9 @@ struct HomeView: View {
                             }
                         }
                         .navigationTitle(selectedScript)
+#if !os(tvOS)
                         .navigationBarTitleDisplayMode(.inline)
+#endif
                 }
             }
         }

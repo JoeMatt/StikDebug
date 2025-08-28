@@ -9,7 +9,9 @@ import SwiftUI
 
 struct HapticFeedbackHelper {
     static func trigger() {
+#if !os(tvOS)
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
+#endif
     }
 }

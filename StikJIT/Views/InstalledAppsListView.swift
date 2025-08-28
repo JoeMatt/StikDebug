@@ -7,7 +7,9 @@
 
 import SwiftUI
 import UIKit
+#if canImport(WidgetKit)
 import WidgetKit
+#endif
 
 struct InstalledAppsListView: View {
     @StateObject private var viewModel = InstalledAppsViewModel()
@@ -21,7 +23,9 @@ struct InstalledAppsListView: View {
                 favoriteApps = Array(favoriteApps.prefix(4))
             }
             sharedDefaults.set(favoriteApps, forKey: "favoriteApps")
+#if !os(tvOS)
             WidgetCenter.shared.reloadAllTimelines()
+#endif
         }
     }
 
@@ -48,7 +52,9 @@ struct InstalledAppsListView: View {
                 }
             }
         }
+#if !os(tvOS)
         .background(Color(UIColor.systemGroupedBackground).edgesIgnoringSafeArea(.all))
+#endif
     }
 
     private var emptyState: some View {
@@ -64,7 +70,9 @@ Please check if the app you want to connect to is signed with a **development** 
                 .font(.body).foregroundColor(.secondary).multilineTextAlignment(.center).padding(.horizontal)
         }
         .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
+#if !os(tvOS)
         .background(Color(UIColor.systemBackground))
+#endif
     }
 
     private var appsList: some View {
@@ -97,17 +105,21 @@ Please check if the app you want to connect to is signed with a **development** 
                             onSelectApp: onSelectApp,
                             sharedDefaults: sharedDefaults
                         )
+#if !os(tvOS)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
                                 withAnimation {
                                     recentApps.removeAll { $0 == bundleID }
                                     sharedDefaults.set(recentApps, forKey: "recentApps")
+#if !os(tvOS)
                                     WidgetCenter.shared.reloadAllTimelines()
+#endif
                                 }
                             } label: {
                                 Label("Delete", systemImage: "trash")
                             }
                         }
+#endif
                     }
                 }
             }
@@ -161,9 +173,11 @@ struct AppButton: View {
                 )
                 .disabled(!favoriteApps.contains(bundleID) && favoriteApps.count >= 4)
             }
+#if !os(tvOS)
             Button { UIPasteboard.general.string = bundleID } label: {
                 Label("Copy Bundle ID", systemImage: "doc.on.doc")
             }
+#endif
             if enableAdvancedOptions {
                 Button {
                     showScriptPicker = true
@@ -191,7 +205,9 @@ struct AppButton: View {
                     .shadow(color: colorScheme == .dark ? .black.opacity(0.2) : .gray.opacity(0.2), radius: 3, x: 0, y: 1)
             } else {
                 RoundedRectangle(cornerRadius: 12)
+#if !os(tvOS)
                     .fill(Color(UIColor.systemGray5))
+#endif
                     .frame(width: 60, height: 60)
                     .overlay(
                         Image(systemName: "app")
@@ -222,7 +238,9 @@ struct AppButton: View {
         if recentApps.count > 3 { recentApps = Array(recentApps.prefix(3)) }
         sharedDefaults.set(recentApps, forKey: "recentApps")
         sharedDefaults.set(favoriteApps, forKey: "favoriteApps")
+#if !os(tvOS)
         WidgetCenter.shared.reloadAllTimelines()
+#endif
         onSelectApp(bundleID)
     }
 
@@ -235,7 +253,9 @@ struct AppButton: View {
         }
         sharedDefaults.set(recentApps, forKey: "recentApps")
         sharedDefaults.set(favoriteApps, forKey: "favoriteApps")
+#if !os(tvOS)
         WidgetCenter.shared.reloadAllTimelines()
+#endif
     }
 
     private func assignScript(_ url: URL?) {

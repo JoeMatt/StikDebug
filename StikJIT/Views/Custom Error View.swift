@@ -140,9 +140,11 @@ struct CustomErrorView: View {
             .frame(width: min(UIScreen.main.bounds.width - 80, 300))
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(colorScheme == .dark ? 
+                #if !os(tvOS)
+                    .fill(colorScheme == .dark ?
                           Color(UIColor.systemGray6).opacity(0.95) : 
                           Color(UIColor.systemGray6).opacity(0.95))
+                #endif
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
                             .stroke(colorScheme == .dark ? 

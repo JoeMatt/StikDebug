@@ -343,8 +343,9 @@ struct IPAAppManagerView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+#if !os(tvOS)
                 Color(UIColor.systemBackground).ignoresSafeArea()
-                
+#endif
                 ScrollView {
                     VStack(spacing: 14) {
                         signCard
@@ -497,7 +498,9 @@ struct IPAAppManagerView: View {
             .foregroundColor(imported ? .primary : .secondary)
             .padding(.vertical, 10)
             .padding(.horizontal, 12)
+#if !os(tvOS)
             .background(Color(UIColor.secondarySystemBackground))
+#endif
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .disabled(mgr.busy)
