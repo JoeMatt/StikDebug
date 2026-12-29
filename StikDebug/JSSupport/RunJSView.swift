@@ -15,7 +15,12 @@ typealias ScreenshotClientHandle = OpaquePointer
 final class RunJSViewModel: ObservableObject, Identifiable, @unchecked Sendable {
     let id = UUID()
     var context: JSContext?
-    @Published var logs: [String] = []
+    struct ConsoleLine: Identifiable {
+        let id = UUID()
+        let text: String
+    }
+
+    @Published private(set) var logs: [ConsoleLine] = []
     @Published var scriptName: String = "Script"
     @Published var executionInterrupted = false
     var pid: Int
@@ -72,9 +77,7 @@ final class RunJSViewModel: ObservableObject, Identifiable, @unchecked Sendable 
         }
         
         let logFunction: @convention(block) (String) -> Void = { logStr in
-            DispatchQueue.main.async {
-                self.logs.append(logStr)
-            }
+            self.appendLog(logStr)
         }
         
         let prepareMemoryRegionFunction: @convention(block) (UInt64, UInt64) -> String = { startAddr, regionSize in
@@ -103,17 +106,17 @@ final class RunJSViewModel: ObservableObject, Identifiable, @unchecked Sendable 
         context?.setObject(logFunction, forKeyedSubscript: "log" as NSString)
         
         context?.evaluateScript(scriptContent)
-        if let semaphore {
-            semaphore.signal()
+        // Read the exception on the script thread before releasing the waiting caller.
+        let failure = context?.exception?.debugDescription
+        semaphore?.signal()
+        if let failure {
+            appendLog(failure)
+        } else if context == nil {
+            appendLog("Script context unavailable")
+        } else {
+            appendLog("Script Execution Completed")
         }
-
-        DispatchQueue.main.async {
-            if let exception = self.context?.exception {
-                self.logs.append(exception.debugDescription)
-            }
-            self.logs.append("Script Execution Completed")
-            self.logs.append("You are safe to close this window.")
-        }
+        appendLog("You are safe to close this window.")
     }
     
     @discardableResult
@@ -144,10 +147,10 @@ final class RunJSViewModel: ObservableObject, Identifiable, @unchecked Sendable 
         return "OK"
     }
 
+    private let console = ConsoleBuffer<ConsoleLine>()
+
     private func appendLog(_ message: String) {
-        DispatchQueue.main.async {
-            self.logs.append(message)
-        }
+        console.append([ConsoleLine(text: message)]) { [weak self] in self?.logs = $0 }
     }
 
     private func captureScreenshot(named preferredName: String?) -> String {
@@ -274,17 +277,17 @@ struct RunJSView: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    ForEach(Array(model.logs.enumerated()), id: \.offset) { index, logStr in
-                        Text(logStr)
-                            .id(index)
+                    ForEach(model.logs) { line in
+                        Text(line.text)
+                            .id(line.id)
                     }
                 }
             }
             .navigationTitle("Running \(model.scriptName)")
-            .onChange(of: model.logs.count) { _, newCount in
-                guard newCount > 0 else { return }
+            .onChange(of: model.logs.last?.id) { _, id in
+                guard let id else { return }
                 withAnimation {
-                    proxy.scrollTo(newCount - 1, anchor: .bottom)
+                    proxy.scrollTo(id, anchor: .bottom)
                 }
             }
         }

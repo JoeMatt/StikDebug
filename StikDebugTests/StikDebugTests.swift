@@ -79,3 +79,48 @@ struct StikDebugTests {
     }
 
 }
+
+struct ConsoleBufferTests {
+    @Test func burstSchedulesOneDeliveryAndRetainsNewestLines() throws {
+        var deliveries: [() -> Void] = []
+        let buffer = ConsoleBuffer<Int> { deliveries.append($0) }
+        var snapshots: [[Int]] = []
+        for n in 0..<10000 {
+            buffer.append([n], limit: 5) { snapshots.append($0) }
+        }
+        try #require(deliveries.count == 1)
+        deliveries.removeFirst()()
+        #expect(snapshots == [Array(9995...9999)])
+    }
+
+    @Test func replacementDiscardsPendingLinesAndAllowsReentry() throws {
+        var deliveries: [() -> Void] = []
+        let buffer = ConsoleBuffer<Int> { deliveries.append($0) }
+        var snapshots: [[Int]] = []
+        func record(_ values: [Int]) {
+            snapshots.append(values)
+            if values == [2] { buffer.append([3], limit: 0, publish: record) }
+        }
+        buffer.append([1], publish: record)
+        buffer.replace([], publish: record)
+        buffer.append([2], publish: record)
+        try #require(deliveries.count == 1)
+        deliveries.removeFirst()()
+        try #require(deliveries.count == 1)
+        deliveries.removeFirst()()
+        #expect(snapshots == [[2], []])
+    }
+
+    @Test func oversizedReplacementAndShrinkingLimits() {
+        let buffer = ConsoleBuffer<Int> { $0() }
+        var snapshot: [Int] = []
+        buffer.replace(Array(0...1000)) { snapshot = $0 }
+        #expect(snapshot == Array(1...1000))
+        buffer.append([1001], limit: 2) { snapshot = $0 }
+        #expect(snapshot == [1000, 1001])
+        buffer.append([1, 2, 3], limit: 2) { snapshot = $0 }
+        #expect(snapshot == [2, 3])
+        buffer.append([], limit: -1) { snapshot = $0 }
+        #expect(snapshot.isEmpty)
+    }
+}

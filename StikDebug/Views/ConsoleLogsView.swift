@@ -13,7 +13,6 @@ struct ConsoleLogsView: View {
     @StateObject private var logManager = LogManager.shared
     @StateObject private var systemLogStream = SystemLogStream()
     @State private var selectedConsoleTab: ConsoleTab = .idevice
-    @State private var jitScrollView: ScrollViewProxy? = nil
     @State private var showingCustomAlert = false
     @State private var alertMessage = ""
     @State private var alertTitle = ""
@@ -167,14 +166,13 @@ struct ConsoleLogsView: View {
             .onPreferenceChange(ScrollOffsetPreferenceKey.self) { offset in
                 updateJITBottomState(offset > -20)
             }
-            .onChange(of: logManager.logs.count) { _, _ in
+            .onChange(of: logManager.logs.last?.id) { _, _ in
                 guard jitIsAtBottom, let lastLog = logManager.logs.last else { return }
                 withAnimation {
                     proxy.scrollTo(lastLog.id, anchor: .bottom)
                 }
             }
             .onAppear {
-                jitScrollView = proxy
                 isViewActive = true
                 Task { await loadIdeviceLogsAsync() }
                 startLogCheckTimer()
@@ -342,9 +340,6 @@ struct ConsoleLogsView: View {
             if let (entries, lineCount) = result {
                 lastProcessedLineCount = lineCount
                 logManager.setLogs(entries)
-                if jitIsAtBottom, let last = logManager.logs.last {
-                    jitScrollView?.scrollTo(last.id, anchor: .bottom)
-                }
             } else {
                 logManager.addErrorLog("Failed to read idevice logs")
             }
@@ -397,9 +392,6 @@ struct ConsoleLogsView: View {
                 lastProcessedLineCount = lineCount
                 if !entries.isEmpty {
                     logManager.appendLogs(entries, maxTotal: 500)
-                    if jitIsAtBottom, let last = logManager.logs.last {
-                        jitScrollView?.scrollTo(last.id, anchor: .bottom)
-                    }
                 }
             } else {
                 logManager.addErrorLog("Failed to read new logs")

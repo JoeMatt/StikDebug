@@ -6,12 +6,13 @@
 //
 
 import Foundation
+import Combine
 
 final class LogManager: ObservableObject {
     static let shared = LogManager()
 
-    @Published var logs: [LogEntry] = []
-    @Published var errorCount: Int = 0
+    @Published private(set) var logs: [LogEntry] = []
+    @Published private(set) var errorCount: Int = 0
 
     struct LogEntry: Identifiable, Sendable {
         let id: UUID
@@ -51,11 +52,7 @@ final class LogManager: ObservableObject {
             .first(where: { message.hasPrefix($0) })
             .map { String(message.dropFirst($0.count)) } ?? message
 
-        DispatchQueue.main.async {
-            self.logs.append(LogEntry(timestamp: Date(), type: type, message: clean))
-            if type == .error { self.errorCount += 1 }
-            if self.logs.count > 1000 { self.logs.removeFirst(100) }
-        }
+        appendLogs([LogEntry(timestamp: Date(), type: type, message: clean)])
     }
 
     func addInfoLog(_ message: String)    { addLog(message: message, type: .info) }
@@ -63,31 +60,76 @@ final class LogManager: ObservableObject {
     func addDebugLog(_ message: String)   { addLog(message: message, type: .debug) }
     func addWarningLog(_ message: String) { addLog(message: message, type: .warning) }
 
+    private let buffer = ConsoleBuffer<LogEntry>()
+
+    private func publish(_ snapshot: [LogEntry]) {
+        logs = snapshot
+        let errors = snapshot.reduce(0) { $0 + ($1.type == .error ? 1 : 0) }
+        if errorCount != errors { errorCount = errors }
+    }
+
     func setLogs(_ entries: [LogEntry]) {
-        DispatchQueue.main.async {
-            self.logs = entries
-            self.errorCount = entries.filter { $0.type == .error }.count
-        }
+        buffer.replace(entries, publish: publish)
     }
 
     func appendLogs(_ entries: [LogEntry], maxTotal: Int = 1000) {
-        DispatchQueue.main.async {
-            self.logs.append(contentsOf: entries)
-            self.errorCount += entries.filter { $0.type == .error }.count
-            if self.logs.count > maxTotal {
-                let excess = self.logs.count - maxTotal
-                let removed = self.logs.prefix(excess)
-                self.logs.removeFirst(excess)
-                let removedErrors = removed.filter { $0.type == .error }.count
-                self.errorCount = max(0, self.errorCount - removedErrors)
+        buffer.append(entries, limit: maxTotal, publish: publish)
+    }
+
+    func clearLogs() {
+        setLogs([])
+    }
+}
+
+/// Each console owns one buffer. A stalled UI can accumulate at most one delivery,
+/// regardless of how many lines arrive during a scene transition.
+final class ConsoleBuffer<Entry> {
+    private let lock = NSLock()
+    private var history: ArraySlice<Entry> = []
+    private var deliveryPending = false
+
+    private let scheduleDelivery: (@escaping () -> Void) -> Void
+
+    init(scheduleDelivery: @escaping (@escaping () -> Void) -> Void = { work in
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100), execute: work)
+    }) {
+        self.scheduleDelivery = scheduleDelivery
+    }
+
+    func replace(_ entries: [Entry], publish: @escaping ([Entry]) -> Void) {
+        update(publish) { $0 = Array(entries.suffix(1000))[...] }
+    }
+
+    func append(_ entries: [Entry], limit: Int = 1000, publish: @escaping ([Entry]) -> Void) {
+        update(publish) { history in
+            let capacity = max(0, limit)
+            if entries.count >= capacity {
+                history = Array(entries.suffix(capacity))[...]
+            } else {
+                let excess = history.count + entries.count - capacity
+                if excess > 0 { history.removeFirst(excess) }
+                // Periodically release the discarded prefix without shifting each line.
+                if history.startIndex >= capacity { history = Array(history)[...] }
+                history.append(contentsOf: entries)
             }
         }
     }
 
-    func clearLogs() {
-        DispatchQueue.main.async {
-            self.logs.removeAll()
-            self.errorCount = 0
+    private func update(_ publish: @escaping ([Entry]) -> Void, change: (inout ArraySlice<Entry>) -> Void) {
+        lock.lock()
+        change(&history)
+        let schedule = !deliveryPending
+        deliveryPending = true
+        lock.unlock()
+        guard schedule else { return }
+
+        scheduleDelivery {
+            self.lock.lock()
+            let snapshot = self.history
+            self.deliveryPending = false
+            self.lock.unlock()
+            // Subscribers may log synchronously.
+            publish(Array(snapshot))
         }
     }
 }
